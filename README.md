@@ -1,5 +1,7 @@
 # 庆华小学校务日志（值周册）在线填写
 
+**在线地址：** https://guoyonggang1002-code.github.io/qinghua-duty-log/
+
 值周组多人用手机/电脑浏览器填写，提交码经 QQ 群收集，一键汇总回原《2026秋值周册.xls》版式表格。
 
 ## 使用
