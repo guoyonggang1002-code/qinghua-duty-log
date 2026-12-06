@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>庆华小学·校务日志在线填写</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#222;font-size:14px}
+.topbar{position:sticky;top:0;z-index:20;background:#2c5f8a;color:#fff;padding:8px 10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.topbar h1{font-size:16px;margin:0 0 6px;font-weight:600;letter-spacing:1px}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;padding:8px 0;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:6px;font-size:15px}
+.tabs button.on{background:#fff;color:#2c5f8a;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:10px}
+.card{background:#fff;border-radius:8px;padding:10px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cardTitle{font-weight:700;margin-bottom:6px}
+.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.frow label{color:#555}
+.frow input,.frow select{padding:6px 8px;border:1px solid #ccd;border-radius:6px;font-size:14px}
+.frow input[type=date],.frow input[type=number]{min-width:130px}
+.frow input[type=number].short{min-width:64px}
+.tip{font-size:12px;color:#8a6d3b;background:#fdf6e3;border-radius:6px;padding:6px 8px;margin-top:6px}
+.usage{font-size:12.5px;color:#567;line-height:1.7;background:#eef4fb;border-radius:8px;padding:8px 10px;margin:10px 0}
+.usage b{color:#2c5f8a}
+textarea{width:100%;border:1px solid #ccd;border-radius:6px;padding:6px 8px;font-size:14px;font-family:inherit}
+.gtitle{font-weight:700;color:#2c5f8a;margin:4px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse}
+th,td{border:1px solid #b7b7b7;padding:2px 3px;text-align:center;font-size:12px;white-space:nowrap}
+th{background:#e8eef5;font-weight:600}
+.ih{min-width:104px;background:#f4f7fa;font-weight:600}
+td input{width:46px;border:1px solid transparent;background:#fafbfc;text-align:center;font-size:13px;padding:3px 1px}
+td input:focus{border-color:#4a90d9;outline:none;background:#fff}
+td input.over{color:#c0392b;font-weight:700}
+td input.auto{background:#e8f4ff}
+.cell{min-width:40px}
+.miss{color:#e74c3c;font-weight:700}
+.warn{color:#e67e22;font-weight:700}
+.tot td{background:#eef3f8;font-weight:700}
+.pmiss i{font-style:normal;color:#e74c3c;font-weight:400;font-size:10px;margin-left:2px}
+.actions{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+button.big{padding:10px 18px;background:#2c5f8a;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600}
+button.big:active{background:#1f4564}
+.actions button:not(.big){padding:10px 14px;background:#fff;border:1px solid #bbb;border-radius:8px;font-size:14px}
+.stat{font-size:12.5px;color:#567;margin:6px 0 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{padding:6px 12px;border:1px solid #9ab;border-radius:16px;background:#fff;font-size:13px}
+.chip.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a}
+.minfo{line-height:1.7;font-size:13.5px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.mbox{background:#fff;border-radius:10px;padding:14px;width:min(720px,94vw);max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 8px}
+#codeOut{height:110px;font-size:11px;word-break:break-all}
+.mbox .actions{margin:10px 0 2px}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:rgba(40,40,40,.88);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;display:none;z-index:60}
+#printArea{display:none}
+details summary{cursor:pointer;font-weight:600;color:#2c5f8a}
+details textarea{margin:6px 0;min-height:56px}
+@media print{
+ body{background:#fff}
+ .no-print{display:none!important}
+ #printArea{display:block!important}
+ @page{size:A4 landscape;margin:8mm}
+ .ptable{width:100%;border-collapse:collapse;font-size:8.5px}
+ .ptable th,.ptable td{border:1px solid #000;padding:1px 2px;text-align:center;white-space:nowrap}
+ .ptitle{font-size:17px;font-weight:700;text-align:center;letter-spacing:6px}
+ .psub{text-align:center;font-size:12px;margin:4px 0}
+ .pn{font-size:11px;margin:3px 0}
+ .pblock{page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div class="topbar no-print">
+  <h1>庆城县庆华小学 · 校务日志（值周册）</h1>
+  <div class="tabs">
+    <button id="btnTabFill" class="on">① 填写</button>
+    <button id="btnTabMerge">② 汇总</button>
+  </div>
+</div>
+
+<div id="viewFill" class="no-print">
+  <div class="wrap">
+    <div class="usage">
+      <b>使用：</b>① 选好日期，填自己负责的班级评分格（分数自动存手机，可分次填）→ ② 点底部【生成提交码】→ ③ 复制发到值周QQ群。汇总人切到【汇总】页粘贴合并即可。
+    </div>
+    <div class="card">
+      <div class="frow"><label>日期</label><input type="date" id="fDate">
+        <label>周次</label><input type="number" id="fWeek" class="short"><span id="wdSpan" style="color:#2c5f8a;font-weight:600"></span></div>
+      <div class="frow"><label>天气</label><input id="fWeather" list="wx" placeholder="如：晴">
+        <label>填写人</label><input id="fWho" placeholder="姓名">
+        <label>显示</label><select id="fScope">
+          <option value="all">全部年级</option><option value="123">一~三年级</option><option value="456">四~六年级</option>
+          <option value="1">只看一年级</option><option value="2">只看二年级</option><option value="3">只看三年级</option>
+          <option value="4">只看四年级</option><option value="5">只看五年级</option><option value="6">只看六年级</option>
+        </select></div>
+      <div class="frow"><label>学期始于</label><input type="date" id="fBase" style="min-width:130px">
+        <span style="font-size:12px;color:#8a8">（周次自动算，可手动改）</span></div>
+      <div class="tip">考勤得分：按“应到−实到”每缺 1 人自动扣 0.1（最低 0 分）；住院、重大疾病不扣分，可手动改回。</div>
+    </div>
+    <details class="card"><summary>大事记载 / 当天小结（选填）</summary>
+      <label>大事记载</label><textarea id="fEv"></textarea>
+      <label>当天小结</label><textarea id="fSm"></textarea>
+    </details>
+    <div id="gradesFill"></div>
+    <div class="actions">
+      <button id="btnGen" class="big">生成提交码</button>
+      <button id="btnClear">清空本日</button>
+    </div>
+    <div class="stat" id="fillStat"></div>
+  </div>
+</div>
+
+<div id="viewMerge" style="display:none" class="no-print">
+  <div class="wrap">
+    <div class="card">
+      <div class="cardTitle">① 粘贴收到的提交码（每行一个，可整段粘贴）</div>
+      <textarea id="codesIn" rows="4" placeholder="QHZ1:……"></textarea>
+      <div class="actions">
+        <button id="btnParse" class="big">解析合并</button>
+        <button id="btnClearM">清空粘贴区</button>
+      </div>
+      <div class="stat" id="mStat"></div>
+    </div>
+    <div id="dateChips" class="chips"></div>
+    <div id="mInfo" class="card minfo" style="display:none"></div>
+    <div class="actions">
+      <button id="btnEdit">补填 / 编辑</button>
+      <button id="btnGenM" class="big">生成汇总码</button>
+      <button id="btnCSV">导出CSV</button>
+      <button id="btnPrint">打印</button>
+    </div>
+    <div id="gradesMerge"></div>
+  </div>
+</div>
+
+<div id="modal">
+  <div class="mbox">
+    <h3 id="modalTitle">提交码</h3>
+    <textarea id="codeOut" readonly></textarea>
+    <div class="stat" id="modalTip"></div>
+    <div class="actions"><button id="btnCopy" class="big">复制</button><button id="btnClose">关闭</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="printArea"></div>
+<datalist id="wx"><option>晴</option><option>多云</option><option>阴</option><option>小雨</option><option>中雨</option><option>雨</option><option>小雪</option><option>雪</option><option>雾</option><option>大风</option></datalist>
+
+<script>
+const CFG={
+ title:'庆 城 县 庆 华 小 学 校 务 日 志',
+ grades:[[1,'一年级',8],[2,'二年级',9],[3,'三年级',10],[4,'四年级',10],[5,'五年级',9],[6,'六年级',8]],
+ att:[['yd','应到人数'],['sr','实到人数'],['qj','病事假旷课/人']],
+ items:[['kd','考勤得分',5],['xx','学习得分',10],['jl','纪律得分',10],['ws','卫生得分',10],['dty','大体育课得分',15],['dkj','大课间得分',10],['ybj','眼保健操得分',10],['ld','路队得分',10],['zld','值周领导得分',10],['sd','少队',10]]
+};
+const ATTKEYS=CFG.att.map(a=>a[0]), ITEMKEYS=CFG.items.map(x=>x[0]);
+const MAXOF={}; CFG.items.forEach(([k,,m])=>MAXOF[k]=m);
+const NCLASS=CFG.grades.reduce((a,g)=>a+g[2],0), NKEY=ATTKEYS.length+ITEMKEYS.length;
+const CID=(p,g,n,k)=>p+'_'+g+'_'+n+'_'+k;
+const $=id=>document.getElementById(id);
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function b64d(s){return decodeURIComponent(escape(atob(s.replace(/[^A-Za-z0-9+/=]/g,''))))}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+let S={d:'',wk:null,w:'',who:'',ev:'',sm:'',c:{}};
+let M={},activeDate=null,editMode=false;
+const WD=['日','一','二','三','四','五','六'];
+function weekdayCn(ds){return '星期'+WD[new Date(ds+'T00:00:00').getDay()]}
+function weekOf(ds,base){const b=new Date(base+'T00:00:00'),d=new Date(ds+'T00:00:00');return Math.floor((d-b)/604800000)+1}
+let svT=null;
+function saveSoon(){clearTimeout(svT);svT=setTimeout(()=>{
+  if(S.d){S.w=$('fWeather').value.trim();S.who=$('fWho').value.trim();
+    S.ev=$('fEv').value.trim();S.sm=$('fSm').value.trim();
+    localStorage.setItem('dutyfill_'+S.d,JSON.stringify(S))}
+},400)}
+
+function row(prefix,g,n,k,label,max,editable){
+  let h='<tr><td class="ih">'+label+(max?'<i style="font-style:normal;color:#999;font-size:10px">/'+max+'</i>':'')+'</td>';
+  for(let i=1;i<=n;i++){
+    if(editable)h+='<td><input type="number" inputmode="decimal" step="0.1" min="0"'+(max?' data-max="'+max+'"':'')+' id="'+CID(prefix,g,i,k)+'"></td>';
+    else h+='<td class="cell" id="'+CID(prefix,g,i,k)+'"></td>';
+  }
+  return h+'</tr>';
+}
+function buildGrades(container,prefix,editable){
+  container.innerHTML='';
+  CFG.grades.forEach(([g,name,n])=>{
+    const card=document.createElement('div');card.className='card';card.dataset.g=g;
+    let h='<div class="gtitle">'+name+'（'+n+'个班）</div><div class="tw"><table><thead><tr><th class="ih">项目</th>';
+    for(let i=1;i<=n;i++)h+='<th>'+i+'</th>';
+    h+='</tr></thead><tbody>';
+    CFG.att.forEach(([k,label])=>{h+=row(prefix,g,n,k,label,'',editable)});
+    CFG.items.forEach(([k,label,max])=>{h+=row(prefix,g,n,k,label,max,editable)});
+    h+='<tr class="tot"><td class="ih">总 分</td>';
+    for(let i=1;i<=n;i++)h+='<td id="'+prefix+'t_'+g+'_'+i+'"></td>';
+    h+='</tr></tbody></table></div>';
+    card.innerHTML=h;container.appendChild(card);
+  });
+}
+function updTot(prefix,getC,g,i){
+  const cell=getC()[g+'-'+i]||{},td=$(prefix+'t_'+g+'_'+i);if(!td)return;
+  let sum=0,miss=0;
+  ITEMKEYS.forEach(k=>{const v=cell[k];if(typeof v==='number')sum+=v;else miss++});
+  td.innerHTML=miss?'<span class="pmiss">'+(+sum.toFixed(1))+'<i>缺'+miss+'</i></span>':String(+sum.toFixed(1));
+}
+function autoKd(prefix,getC,g,i){
+  const cell=getC()[g+'-'+i]||{},kdEl=$(CID(prefix,g,i,'kd'));if(!kdEl)return;
+  if(kdEl.value!==''&&kdEl.dataset.auto!=='1')return;
+  const yd=cell.yd,sr=cell.sr;
+  if(typeof yd!=='number'||typeof sr!=='number')return;
+  const v=Math.max(0,Math.round((5-0.1*Math.max(0,yd-sr))*10)/10);
+  kdEl.value=v;kdEl.dataset.auto='1';cell.kd=v;
+}
+function bindInputs(prefix,getC,save){
+  CFG.grades.forEach(([g,,n])=>{
+    for(let i=1;i<=n;i++){
+      ATTKEYS.concat(ITEMKEYS).forEach(k=>{
+        const el=$(CID(prefix,g,i,k));if(!el)return;
+        el.addEventListener('input',()=>{
+          const c=getC(),cell=c[g+'-'+i]||(c[g+'-'+i]={}),v=el.value.trim();
+          if(v===''||isNaN(Number(v))){delete cell[k];el.classList.remove('over')}
+          else{
+            cell[k]=Number(v);
+            el.classList.toggle('over',MAXOF[k]!=null&&cell[k]>MAXOF[k]);
+            if(k==='kd')delete el.dataset.auto;
+            if(k==='yd'||k==='sr')autoKd(prefix,getC,g,i);
+          }
+          updTot(prefix,getC,g,i);if(save)save();
+        });
+      });
+      updTot(prefix,getC,g,i);
+    }
+  });
+}
+function loadVals(prefix,getC){
+  CFG.grades.forEach(([g,,n])=>{
+    for(let i=1;i<=n;i++){
+      const cell=getC()[g+'-'+i]||{};
+      ATTKEYS.concat(ITEMKEYS).forEach(k=>{const el=$(CID(prefix,g,i,k));if(el&&cell[k]!==undefined)el.value=cell[k]});
+    }
+  });
+}
+function countFilled(c){let n=0;for(const cls in c){for(const k in c[cls])if(c[cls][k]!==''&&c[cls][k]!=null)n++}return n}
+function updFillStat(){$('fillStat').textContent='今日已填 '+countFilled(S.c)+' / '+(NCLASS*NKEY)+' 格'}
+
+function onDate(){
+  const nd=$('fDate').value;if(!nd)return;
+  if(S.d&&S.d!==nd)localStorage.setItem('dutyfill_'+S.d,JSON.stringify(S));
+  S.d=nd;S.c={};S.ev='';S.sm='';
+  const saved=localStorage.getItem('dutyfill_'+nd);
+  if(saved){try{const o=JSON.parse(saved);S.c=o.c||{};S.ev=o.ev||'';S.sm=o.sm||'';
+    $('fWeather').value=o.w||'';$('fWho').value=o.who||'';
+    $('fEv').value=S.ev;$('fSm').value=S.sm;
+    if(o.wk)S.wk=o.wk}catch(e){}}
+  else{$('fWeather').value='';$('fWho').value='';$('fEv').value='';$('fSm').value='';}
+  const base=$('fBase').value||'2026-08-31';
+  S.wk=weekOf(nd,base);
+  $('fWeek').value=S.wk;$('wdSpan').textContent=weekdayCn(nd);
+  buildFill();
+}
+function buildFill(){
+  buildGrades($('gradesFill'),'c',true);
+  loadVals('c',()=>S.c);
+  bindInputs('c',()=>S.c,()=>{saveSoon();updFillStat()});
+  applyScope();updFillStat();
+}
+function applyScope(){
+  const s=$('fScope').value;
+  [...$('gradesFill').children].forEach(card=>{
+    const g=card.dataset.g;
+    let show=s==='all'||(s==='123'&&g<=3)||(s==='456'&&g>=4)||s===g;
+    card.style.display=show?'':'none';
+  });
+}
+function genCode(){
+  S.wk=Number($('fWeek').value)||S.wk;S.w=$('fWeather').value.trim();S.who=$('fWho').value.trim();
+  S.ev=$('fEv').value.trim();S.sm=$('fSm').value.trim();
+  if(!S.d){hint('请先选日期');return}
+  const n=countFilled(S.c);
+  const code='QHZ1:'+b64e(JSON.stringify({v:1,d:S.d,wk:S.wk,wd:weekdayCn(S.d),w:S.w,who:S.who,ev:S.ev,sm:S.sm,c:S.c}));
+  showCode(code,'提交码（已填 '+n+' 格）','复制后发到值周QQ群；汇总人切到【汇总】页粘贴合并。');
+  saveSoon();
+}
+function showCode(code,title,tip){
+  $('modalTitle').textContent=title;$('codeOut').value=code;$('modalTip').textContent=tip;
+  $('modal').style.display='flex';
+}
+function copyCode(){
+  const ta=$('codeOut');ta.select();ta.setSelectionRange(0,ta.value.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>hint('已复制到剪贴板')).catch(()=>hint(ok?'已复制':'请长按文本框手动复制'));
+  else hint(ok?'已复制':'请长按文本框手动复制');
+}
+function hint(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',1800)}
+function showTab(name){
+  $('viewFill').style.display=name==='fill'?'':'none';
+  $('viewMerge').style.display=name==='merge'?'':'none';
+  $('btnTabFill').classList.toggle('on',name==='fill');
+  $('btnTabMerge').classList.toggle('on',name==='merge');
+  if(name==='merge')renderMerge();
+}
+
+/* ---------- 汇总 ---------- */
+function parseAll(text){
+  const out=[];let bad=0;
+  String(text).replace(/\r/g,'').split(/[\s\n]+/).forEach(tok=>{
+    if(!tok)return;
+    if(tok.startsWith('QHZ1:')||tok.startsWith('QHM1:'))tok=tok.slice(5);
+    else if(!/^[A-Za-z0-9+/=]{40,}$/.test(tok))return;
+    try{let j=JSON.parse(b64d(tok));if(Array.isArray(j))out.push(...j);else out.push(j)}
+    catch(e){bad++}
+  });
+  return {objs:out,bad};
+}
+function mergeInto(obj){
+  const d=obj.d;if(!d)return;
+  const m=M[d]||(M[d]={info:{},srcs:[],conf:0,c:{}});
+  ['wk','wd','w','ev','sm'].forEach(k=>{const v=obj[k];if(v!==undefined&&v!==null&&v!=='')m.info[k]=v});
+  const w=obj.who;if(w&&m.srcs.indexOf(w)<0)m.srcs.push(w);
+  for(const cls in (obj.c||{})){
+    const tgt=m.c[cls]||(m.c[cls]={});
+    for(const k in obj.c[cls]){
+      const v=obj.c[cls][k];if(v===''||v===null||v===undefined)continue;
+      if(tgt[k]!==undefined&&tgt[k]!==v)m.conf++;
+      tgt[k]=v;
+    }
+  }
+}
+function persistM(){localStorage.setItem('dutyMergedV1',JSON.stringify(M))}
+function missCount(m){let miss=0;CFG.grades.forEach(([g,,n])=>{for(let i=1;i<=n;i++){const cell=m.c[g+'-'+i]||{};ATTKEYS.concat(ITEMKEYS).forEach(k=>{if(cell[k]===undefined)miss++})}});return miss}
+function doParse(){
+  const t=$('codesIn').value;if(!t.trim()){hint('先粘贴提交码');return}
+  const r=parseAll(t);
+  if(!r.objs.length){$('mStat').innerHTML='<span class="warn">未解析到有效提交码'+(r.bad?'（'+r.bad+' 个无效）':'')+'</span>';return}
+  r.objs.forEach(mergeInto);persistM();
+  const ds=Object.keys(M).sort();
+  if(!M[activeDate]&&ds.length)activeDate=ds[0];
+  renderMerge();
+  hint('已合并 '+r.objs.length+' 个提交码'+(r.bad?'，无效 '+r.bad+' 个':''));
+}
+function renderMerge(){
+  const ds=Object.keys(M).sort();
+  renderChips(ds);
+  if(!ds.length){$('mInfo').style.display='none';$('gradesMerge').innerHTML='';$('mStat').textContent='暂无数据：粘贴提交码后点【解析合并】';return}
+  if(!M[activeDate])activeDate=ds[0];
+  showDate(activeDate);
+}
+function renderChips(ds){
+  const box=$('dateChips');box.innerHTML='';
+  ds.forEach(d=>{
+    const b=document.createElement('button');b.className='chip'+(d===activeDate?' on':'');
+    const miss=missCount(M[d]);
+    b.textContent=d.replace(/^\d{4}-/,'')+(miss?' 缺'+miss:' ✓');
+    b.onclick=()=>showDate(d);box.appendChild(b);
+  });
+}
+function showDate(d){
+  activeDate=d;const m=M[d];
+  renderChips(Object.keys(M).sort());
+  const inf=$('mInfo');inf.style.display='';
+  const i=m.info;
+  inf.innerHTML='<b>第'+(i.wk!=null?i.wk:'＿')+'周 '+(i.wd||'')+'　'+d+'　天气：'+esc(i.w||'—')+'</b>　填写：'+esc(m.srcs.join('、')||'—')+
+    (m.conf?'　<span class="warn">冲突'+m.conf+'处（已按最后粘贴）</span>':'')+
+    (i.ev?'<br>大事记载：'+esc(i.ev):'')+(i.sm?'<br>当天小结：'+esc(i.sm):'');
+  if(editMode){
+    buildGrades($('gradesMerge'),'m',true);
+    loadVals('m',()=>m.c);
+    bindInputs('m',()=>m.c,persistM);
+  }else{
+    buildGrades($('gradesMerge'),'v',false);
+    fillMergeGrid(m);
+  }
+  $('btnEdit').textContent=editMode?'完成编辑':'补填 / 编辑';
+  const miss=missCount(m);
+  $('mStat').innerHTML='已填 '+(NCLASS*NKEY-miss)+'/'+(NCLASS*NKEY)+' 格'+(miss?'，<span class="miss">缺 '+miss+' 格（红—）</span>':'，<b style="color:#27ae60">已齐 ✓</b>');
+}
+function fillMergeGrid(m){
+  CFG.grades.forEach(([g,,n])=>{
+    for(let i=1;i<=n;i++){
+      const cell=m.c[g+'-'+i]||{};
+      ATTKEYS.concat(ITEMKEYS).forEach(k=>{
+        const td=$(CID('v',g,i,k));if(!td)return;
+        const v=cell[k];
+        td.innerHTML=v===undefined?'<span class="miss">—</span>':esc(v);
+        if(v!==undefined&&MAXOF[k]!=null&&v>MAXOF[k])td.classList.add('warn');else td.classList.remove('warn');
+      });
+      updTot('v',()=>m.c,g,i);
+    }
+  });
+}
+function genMergeCode(){
+  const ds=Object.keys(M).sort();
+  if(!ds.length){hint('暂无汇总数据');return}
+  const payload=ds.map(d=>({v:1,d,wk:M[d].info.wk,wd:M[d].info.wd,w:M[d].info.w,ev:M[d].info.ev,sm:M[d].info.sm,who:M[d].srcs.join('、'),c:M[d].c}));
+  showCode('QHM1:'+b64e(JSON.stringify(payload)),'汇总码（含 '+ds.length+' 天）','发给助手即可生成正式《校务日志》表格；或留作备份。');
+}
+function gradeRowVals(m,grades,k){
+  const r=[];
+  grades.forEach(([g,,n])=>{for(let i=1;i<=n;i++){const v=(m.c[g+'-'+i]||{})[k];r.push(v===undefined?'':v)}});
+  return r;
+}
+function buildRows(m,idxs){
+  const grades=idxs.map(i=>CFG.grades[i]);
+  const r1=['年级','分值'],r2=['班级',''];
+  grades.forEach(([g,name,n])=>{for(let i=1;i<=n;i++){r1.push(name);r2.push(i)}});
+  const rows=[r1,r2];
+  CFG.att.forEach(([k,label])=>{rows.push([label,''].concat(gradeRowVals(m,grades,k)))});
+  CFG.items.forEach(([k,label,max])=>{rows.push([label,max].concat(gradeRowVals(m,grades,k)))});
+  const tr=['总   分','100'];
+  grades.forEach(([g,,n])=>{for(let i=1;i<=n;i++){
+    const cell=m.c[g+'-'+i]||{};let s=0,ok=true;
+    ITEMKEYS.forEach(k=>{if(typeof cell[k]==='number')s+=cell[k];else ok=false});
+    tr.push(ok?+s.toFixed(1):'');
+  }});
+  rows.push(tr);return rows;
+}
+function dlCSV(){
+  if(!M[activeDate]){hint('先解析数据');return}
+  [[0,1,2,'123'],[3,4,5,'456']].forEach(([a,b,c,tag])=>{
+    const rows=buildRows(M[activeDate],[a,b,c]);
+    const csv='\ufeff'+rows.map(r=>r.join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'});
+    const aEl=document.createElement('a');
+    aEl.href=URL.createObjectURL(blob);aEl.download='校务日志_'+activeDate+'_'+tag+'.csv';
+    document.body.appendChild(aEl);aEl.click();aEl.remove();
+  });
+  hint('已导出 2 个 CSV（123 / 456）');
+}
+function rowsToTable(rows){
+  return '<table class="ptable">'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+(c===''?'&nbsp;':esc(String(c)))+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+function doPrint(){
+  if(!M[activeDate]){hint('先解析数据');return}
+  const m=M[activeDate],i=m.info,[y,mo,dd]=activeDate.split('-');
+  let h='';
+  [[0,1,2],[3,4,5]].forEach((idxs,bi)=>{
+    h+='<div class="pblock"><div class="ptitle">'+CFG.title+'</div>';
+    h+='<div class="psub">第 '+(i.wk!=null?i.wk:'＿')+' 周　　'+(i.wd||'＿')+'　　天气：'+esc(i.w||'＿')+'　　'+y+'年'+(+mo)+'月'+(+dd)+'日</div>';
+    h+=rowsToTable(buildRows(m,idxs));
+    if(bi===1){
+      h+='<div class="pn">大事记载：'+esc(i.ev||'')+'</div><div class="pn">当天小结：'+esc(i.sm||'')+'</div>';
+      h+='<div class="pn">备注：每日每班缺勤1人扣0.1分，住院、重大疾病不予扣分。</div>';
+    }
+    h+='</div>';
+  });
+  $('printArea').innerHTML=h;
+  window.print();
+}
+
+/* ---------- init ---------- */
+$('fBase').value=localStorage.getItem('dutyBase')||'2026-08-31';
+$('fBase').addEventListener('change',()=>{localStorage.setItem('dutyBase',$('fBase').value);onDate()});
+$('fDate').addEventListener('change',onDate);
+$('fDate').value=new Date().toISOString().slice(0,10);
+$('fScope').addEventListener('change',applyScope);
+$('btnGen').addEventListener('click',genCode);
+$('btnClear').addEventListener('click',()=>{
+  if(!confirm('清空本日（'+S.d+'）已填的全部内容？'))return;
+  S.c={};S.ev='';S.sm='';
+  localStorage.removeItem('dutyfill_'+S.d);
+  buildFill();hint('已清空');
+});
+$('btnTabFill').addEventListener('click',()=>showTab('fill'));
+$('btnTabMerge').addEventListener('click',()=>showTab('merge'));
+$('btnParse').addEventListener('click',doParse);
+$('btnClearM').addEventListener('click',()=>{$('codesIn').value='';hint('已清空粘贴区')});
+$('btnEdit').addEventListener('click',()=>{editMode=!editMode;if(activeDate)showDate(activeDate)});
+$('btnGenM').addEventListener('click',genMergeCode);
+$('btnCSV').addEventListener('click',dlCSV);
+$('btnPrint').addEventListener('click',doPrint);
+$('btnCopy').addEventListener('click',copyCode);
+$('btnClose').addEventListener('click',()=>$('modal').style.display='none');
+$('codeOut').addEventListener('click',function(){this.select();this.setSelectionRange(0,this.value.length)});
+try{const sm=localStorage.getItem('dutyMergedV1');if(sm)M=JSON.parse(sm)||{}}catch(e){}
+onDate();
+</script>
+</body>
+</html>
