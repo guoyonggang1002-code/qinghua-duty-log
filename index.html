@@ -2,63 +2,115 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>庆华小学·校务日志在线填写</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#222;font-size:14px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#222;font-size:15px;padding-bottom:92px}
 .topbar{position:sticky;top:0;z-index:20;background:#2c5f8a;color:#fff;padding:8px 10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .topbar h1{font-size:16px;margin:0 0 6px;font-weight:600;letter-spacing:1px}
 .tabs{display:flex;gap:8px}
-.tabs button{flex:1;padding:8px 0;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:6px;font-size:15px}
+.tabs button{flex:1;padding:10px 0;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;font-size:15px}
 .tabs button.on{background:#fff;color:#2c5f8a;font-weight:700}
 .wrap{max-width:1100px;margin:0 auto;padding:10px}
-.card{background:#fff;border-radius:8px;padding:10px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .cardTitle{font-weight:700;margin-bottom:6px}
-.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .frow label{color:#555}
-.frow input,.frow select{padding:6px 8px;border:1px solid #ccd;border-radius:6px;font-size:14px}
-.frow input[type=date],.frow input[type=number]{min-width:130px}
+.frow input,.frow select,.frow textarea{padding:8px 10px;border:1px solid #ccd;border-radius:8px;font-size:16px}
+.frow input[type=date],.frow input[type=number]{min-width:132px}
 .frow input[type=number].short{min-width:64px}
-.tip{font-size:12px;color:#8a6d3b;background:#fdf6e3;border-radius:6px;padding:6px 8px;margin-top:6px}
-.usage{font-size:12.5px;color:#567;line-height:1.7;background:#eef4fb;border-radius:8px;padding:8px 10px;margin:10px 0}
+.tip{font-size:12.5px;color:#8a6d3b;background:#fdf6e3;border-radius:8px;padding:7px 9px;margin-top:8px}
+.usage{font-size:13px;color:#567;line-height:1.7;background:#eef4fb;border-radius:10px;padding:9px 11px;margin:10px 0}
 .usage b{color:#2c5f8a}
-textarea{width:100%;border:1px solid #ccd;border-radius:6px;padding:6px 8px;font-size:14px;font-family:inherit}
-.gtitle{font-weight:700;color:#2c5f8a;margin:4px 0}
-.tw{overflow-x:auto}
+textarea{width:100%;border:1px solid #ccd;border-radius:8px;padding:8px 10px;font-size:16px;font-family:inherit}
+details.card summary{font-size:15px}
+details.card label{display:block;color:#555;margin:8px 0 4px;font-size:13.5px}
+.lnk{border:none;background:none;color:#c0392b;font-size:13px;padding:6px 4px;text-decoration:underline}
+.mtab{padding:8px 14px;border:1px solid #9ab;border-radius:20px;background:#fff;font-size:14px}
+.mtab.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a}
+/* 周/日导航 */
+.wkrow{display:flex;align-items:center;gap:6px;margin:6px 0}
+.wkrow button{width:40px;height:40px;font-size:17px;border:1px solid #bcd;background:#fff;color:#2c5f8a;border-radius:10px;flex:none}
+.wkrow .wkbox{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid #bcd;border-radius:10px;padding:6px 10px;font-size:15px}
+.wkrow input{width:56px;text-align:center;padding:4px;border:1px solid #ccd;border-radius:6px;font-size:16px}
+.wkrange{color:#8a94a6;font-size:12.5px}
+#dayTabs{display:flex;gap:6px;margin:8px 0}
+.dtab{flex:1;min-width:0;padding:8px 2px;border:1px solid #9ab;border-radius:10px;background:#fff;text-align:center;line-height:1.35;position:relative}
+.dtab.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a}
+.dtab .dt{display:block;font-size:10.5px;opacity:.75}
+.dtab .badge{display:block;font-size:11px;min-height:14px}
+.dtab.on .badge{color:#ffe9a8}
+.dtab .badge.full{color:#27ae60;font-weight:700}
+.dtab.on .badge.full{color:#7dff9e}
+/* 年级/班级 chips */
+.gchips,.cchips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
+.gtab{padding:11px 15px;border:1px solid #9ab;border-radius:24px;background:#fff;font-size:15px}
+.gtab.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a;font-weight:700}
+.ctab{width:48px;height:48px;border:1px solid #9ab;border-radius:50%;background:#fff;font-size:16px;position:relative;flex:none}
+.ctab.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a;font-weight:700}
+.ctab .st{position:absolute;bottom:-1px;right:-1px;font-size:10px;background:#27ae60;color:#fff;border-radius:50%;width:15px;height:15px;line-height:15px;display:none}
+.ctab.done .st{display:block}
+/* 逐班卡片 */
+.clsHead{font-size:17px;font-weight:700;color:#2c5f8a;margin-bottom:4px}
+.clsHead .tot{float:right;font-weight:400}
+.irow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e4e8ee;gap:8px}
+.irow label{font-size:15.5px;color:#333;flex:1}
+.irow label i{font-style:normal;color:#999;font-size:11.5px;margin-left:5px}
+.step{display:flex;align-items:center}
+.step button{width:46px;height:46px;font-size:22px;border:1px solid #bcd;background:#f0f5fa;color:#2c5f8a;border-radius:10px 0 0 10px;flex:none}
+.step button.pls{border-radius:0 10px 10px 0}
+.step input,.irow>input{width:76px;height:46px;border:1px solid #bcd;text-align:center;font-size:17px;border-radius:0;flex:none}
+.irow>input{border-radius:10px}
+.autobadge{font-size:10.5px;color:#fff;background:#27ae60;border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.ih2{font-size:13px;color:#8a94a6;margin:10px 0 2px;font-weight:600}
+input.over{color:#c0392b;font-weight:700}
+.cCnt{font-size:12.5px;color:#8a94a6;margin-top:6px}
+.subBtns{display:flex;gap:8px;margin-top:10px}
+.subBtns button{flex:1;padding:11px;background:#fff;border:1px solid #bcd;border-radius:10px;font-size:14px;color:#2c5f8a}
+.subBtns button.warn{color:#c0392b}
+.navBtns{display:flex;gap:10px;margin:10px 0}
+.navBtns button{flex:1;padding:13px;font-size:15.5px;background:#fff;border:1px solid #bcd;border-radius:12px;color:#2c5f8a}
+/* 底部常驻栏 */
+.stickyBar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -3px 10px rgba(0,0,0,.12);padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;z-index:30}
+.stickyBar button.big{flex:1.2;padding:13px 6px;background:#2c5f8a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700}
+.stickyBar button.big.wk{flex:1;background:#1f7a4d}
+.stickyBar button.big:active{filter:brightness(.85)}
+#fillStat{font-size:11.5px;color:#567;white-space:nowrap;flex:none;max-width:74px;text-align:right;line-height:1.3}
+/* 表格模式 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse}
-th,td{border:1px solid #b7b7b7;padding:2px 3px;text-align:center;font-size:12px;white-space:nowrap}
+th,td{border:1px solid #b7b7b7;padding:3px 4px;text-align:center;font-size:13px;white-space:nowrap}
 th{background:#e8eef5;font-weight:600}
 .ih{min-width:104px;background:#f4f7fa;font-weight:600}
-td input{width:46px;border:1px solid transparent;background:#fafbfc;text-align:center;font-size:13px;padding:3px 1px}
+td input{width:48px;border:1px solid transparent;background:#fafbfc;text-align:center;font-size:16px;padding:4px 1px}
 td input:focus{border-color:#4a90d9;outline:none;background:#fff}
 td input.over{color:#c0392b;font-weight:700}
-td input.auto{background:#e8f4ff}
 .cell{min-width:40px}
 .miss{color:#e74c3c;font-weight:700}
 .warn{color:#e67e22;font-weight:700}
 .tot td{background:#eef3f8;font-weight:700}
 .pmiss i{font-style:normal;color:#e74c3c;font-weight:400;font-size:10px;margin-left:2px}
+.gtitle{font-weight:700;color:#2c5f8a;margin:4px 0}
+/* 汇总 */
 .actions{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
-button.big{padding:10px 18px;background:#2c5f8a;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600}
-button.big:active{background:#1f4564}
-.actions button:not(.big){padding:10px 14px;background:#fff;border:1px solid #bbb;border-radius:8px;font-size:14px}
-.stat{font-size:12.5px;color:#567;margin:6px 0 20px}
+.actions .big{padding:12px 18px;background:#2c5f8a;color:#fff;border:none;border-radius:10px;font-size:15.5px;font-weight:700}
+.actions button:not(.big){padding:12px 14px;background:#fff;border:1px solid #bbb;border-radius:10px;font-size:14.5px}
+.stat{font-size:12.5px;color:#567;margin:6px 0 4px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
-.chip{padding:6px 12px;border:1px solid #9ab;border-radius:16px;background:#fff;font-size:13px}
+.chip{padding:9px 14px;border:1px solid #9ab;border-radius:18px;background:#fff;font-size:14px}
 .chip.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a}
-.minfo{line-height:1.7;font-size:13.5px}
+.minfo{line-height:1.7;font-size:14px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
-.mbox{background:#fff;border-radius:10px;padding:14px;width:min(720px,94vw);max-height:90vh;overflow:auto}
+.mbox{background:#fff;border-radius:12px;padding:14px;width:min(720px,94vw);max-height:90vh;overflow:auto}
 .mbox h3{margin:0 0 8px}
 #codeOut{height:110px;font-size:11px;word-break:break-all}
 .mbox .actions{margin:10px 0 2px}
-#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:rgba(40,40,40,.88);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;display:none;z-index:60}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(40,40,40,.9);color:#fff;padding:10px 20px;border-radius:20px;font-size:13.5px;display:none;z-index:60;max-width:80vw}
 #printArea{display:none}
 details summary{cursor:pointer;font-weight:600;color:#2c5f8a}
-details textarea{margin:6px 0;min-height:56px}
 @media print{
- body{background:#fff}
+ body{background:#fff;padding:0}
  .no-print{display:none!important}
  #printArea{display:block!important}
  @page{size:A4 landscape;margin:8mm}
@@ -83,39 +135,55 @@ details textarea{margin:6px 0;min-height:56px}
 <div id="viewFill" class="no-print">
   <div class="wrap">
     <div class="usage">
-      <b>使用：</b>① 选好日期，填自己负责的班级评分格（分数自动存手机，可分次填）→ ② 点底部【生成提交码】→ ③ 复制发到值周QQ群。汇总人切到【汇总】页粘贴合并即可。
+      <b>手机填分：</b>点周一~周五切换当天 → 选班级填分（每天自动保存、可随时回来改）→ 点【提交本周5天】一次发整周，或【生成提交码】只发当天。
     </div>
     <div class="card">
-      <div class="frow"><label>日期</label><input type="date" id="fDate">
-        <label>周次</label><input type="number" id="fWeek" class="short"><span id="wdSpan" style="color:#2c5f8a;font-weight:600"></span></div>
-      <div class="frow"><label>天气</label><input id="fWeather" list="wx" placeholder="如：晴">
-        <label>填写人</label><input id="fWho" placeholder="姓名">
-        <label>显示</label><select id="fScope">
-          <option value="all">全部年级</option><option value="123">一~三年级</option><option value="456">四~六年级</option>
-          <option value="1">只看一年级</option><option value="2">只看二年级</option><option value="3">只看三年级</option>
-          <option value="4">只看四年级</option><option value="5">只看五年级</option><option value="6">只看六年级</option>
-        </select></div>
-      <div class="frow"><label>学期始于</label><input type="date" id="fBase" style="min-width:130px">
-        <span style="font-size:12px;color:#8a8">（周次自动算，可手动改）</span></div>
-      <div class="tip">考勤得分：按“应到−实到”每缺 1 人自动扣 0.1（最低 0 分）；住院、重大疾病不扣分，可手动改回。</div>
+      <div class="wkrow">
+        <button id="btnWkPrev">◀</button>
+        <div class="wkbox">第<input type="number" id="fWeek" min="1" class="short">周<span class="wkrange" id="wkRange"></span></div>
+        <button id="btnWkNext">▶</button>
+      </div>
+      <div id="dayTabs"></div>
+      <div class="frow"><label>天气</label><input id="fWeather" list="wx" placeholder="晴">
+        <label>填写人</label><input id="fWho" placeholder="姓名"></div>
+      <div class="frow"><label>其他日期</label><input type="date" id="fDateC" style="min-width:132px">
+        <button class="lnk" id="btnClear">清空当天</button></div>
+      <div class="frow"><label>填写方式</label>
+        <button id="btnMcls" class="mtab on">逐班填写</button>
+        <button id="btnMgrid" class="mtab">表格模式</button>
+        <label style="margin-left:6px">学期始于</label><input type="date" id="fBase" style="min-width:132px"></div>
+      <div class="tip">考勤得分按“应到−实到”每人自动扣0.1分（自动填好，可手改）；住院、重大疾病不扣分，手动改回即可。</div>
     </div>
-    <details class="card"><summary>大事记载 / 当天小结（选填）</summary>
+    <details class="card"><summary>大事记载 / 当天小结（选填，按天保存）</summary>
       <label>大事记载</label><textarea id="fEv"></textarea>
       <label>当天小结</label><textarea id="fSm"></textarea>
     </details>
-    <div id="gradesFill"></div>
-    <div class="actions">
-      <button id="btnGen" class="big">生成提交码</button>
-      <button id="btnClear">清空本日</button>
+    <div id="mobileFill">
+      <div class="gchips" id="gTabs"></div>
+      <div class="cchips" id="cTabs"></div>
+      <div class="card" id="clsCard"></div>
+      <div class="navBtns"><button id="btnPrev">◀ 上一班</button><button id="btnNext">下一班 ▶</button></div>
     </div>
-    <div class="stat" id="fillStat"></div>
+    <div id="gridWrap" style="display:none">
+      <div class="frow"><label>显示</label><select id="fScope">
+        <option value="all">全部年级</option><option value="123">一~三年级</option><option value="456">四~六年级</option>
+        <option value="1">只看一年级</option><option value="2">只看二年级</option><option value="3">只看三年级</option>
+        <option value="4">只看四年级</option><option value="5">只看五年级</option><option value="6">只看六年级</option>
+      </select></div>
+      <div id="gradesFill"></div>
+    </div>
+  </div>
+  <div class="stickyBar">
+    <button id="btnGen" class="big">生成提交码</button>
+    <button id="btnGenW" class="big wk">提交本周5天</button>
+    <span id="fillStat"></span>
   </div>
 </div>
 
 <div id="viewMerge" style="display:none" class="no-print">
   <div class="wrap">
     <div class="card">
-      <div class="cardTitle">① 粘贴收到的提交码（每行一个，可整段粘贴）</div>
+      <div class="cardTitle">① 粘贴收到的提交码（每人每天一个或整周五天一个，可整段粘贴）</div>
       <textarea id="codesIn" rows="4" placeholder="QHZ1:……"></textarea>
       <div class="actions">
         <button id="btnParse" class="big">解析合并</button>
@@ -159,21 +227,214 @@ const MAXOF={}; CFG.items.forEach(([k,,m])=>MAXOF[k]=m);
 const NCLASS=CFG.grades.reduce((a,g)=>a+g[2],0), NKEY=ATTKEYS.length+ITEMKEYS.length;
 const CID=(p,g,n,k)=>p+'_'+g+'_'+n+'_'+k;
 const $=id=>document.getElementById(id);
+const WDN=['周一','周二','周三','周四','周五'];
+const WD=['日','一','二','三','四','五','六'];
 function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
 function b64d(s){return decodeURIComponent(escape(atob(s.replace(/[^A-Za-z0-9+/=]/g,''))))}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 let S={d:'',wk:null,w:'',who:'',ev:'',sm:'',c:{}};
 let M={},activeDate=null,editMode=false;
-const WD=['日','一','二','三','四','五','六'];
-function weekdayCn(ds){return '星期'+WD[new Date(ds+'T00:00:00').getDay()]}
-function weekOf(ds,base){const b=new Date(base+'T00:00:00'),d=new Date(ds+'T00:00:00');return Math.floor((d-b)/604800000)+1}
-let svT=null;
-function saveSoon(){clearTimeout(svT);svT=setTimeout(()=>{
-  if(S.d){S.w=$('fWeather').value.trim();S.who=$('fWho').value.trim();
-    S.ev=$('fEv').value.trim();S.sm=$('fSm').value.trim();
-    localStorage.setItem('dutyfill_'+S.d,JSON.stringify(S))}
-},400)}
+let MODE=localStorage.getItem('dutyMode')||'cls';
+let curWeek=1,curG=1,curN=1;
 
+function fmtD(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function addDays(dt,n){const x=new Date(dt);x.setDate(x.getDate()+n);return x}
+function parseD(ds){const p=ds.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function weekdayCn(ds){return '星期'+WD[parseD(ds).getDay()]}
+function weekOf(ds,base){return Math.floor((parseD(ds)-parseD(base))/604800000)+1}
+function mondayOf(w){return addDays(parseD($('fBase').value),(w-1)*7)}
+function dayDate(w,i){return fmtD(addDays(mondayOf(w),i))}
+
+let svT=null;
+function saveNow(){
+  if(!S.d)return;
+  S.w=$('fWeather').value.trim();S.who=$('fWho').value.trim();
+  if(S.who)localStorage.setItem('dutyWho',S.who);
+  S.ev=$('fEv').value.trim();S.sm=$('fSm').value.trim();
+  localStorage.setItem('dutyfill_'+S.d,JSON.stringify(S));
+}
+function saveSoon(){clearTimeout(svT);svT=setTimeout(saveNow,400)}
+function stripCells(c){const o={};for(const cls in c){const t={};for(const k in c[cls]){if(k!=='kdauto')t[k]=c[cls][k]}o[cls]=t}return o}
+function countFilled(c){let n=0;for(const cls in c){for(const k in c[cls]){if(k!=='kdauto'&&c[cls][k]!==''&&c[cls][k]!=null)n++}}return n}
+function clsDoneIn(c,g,i){const cell=c[g+'-'+i]||{};if(cell.yd===undefined||cell.sr===undefined)return false;return ITEMKEYS.every(k=>cell[k]!==undefined)}
+function dayDoneCount(c){let n=0;CFG.grades.forEach(([g,,nn])=>{for(let i=1;i<=nn;i++)if(clsDoneIn(c,g,i))n++});return n}
+function clsFilled(g,i){const cell=S.c[g+'-'+i]||{};let n=0;ATTKEYS.concat(ITEMKEYS).forEach(k=>{if(cell[k]!==undefined)n++});return n}
+function updFillStat(){$('fillStat').innerHTML='本日<br>'+dayDoneCount(S.c)+'/'+NCLASS+'班'}
+function hint(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2200)}
+
+/* ---------- 周次 / 星期导航 ---------- */
+function dayRec(ds){
+  if(S.d===ds)return S;
+  try{return JSON.parse(localStorage.getItem('dutyfill_'+ds)||'null')}catch(e){return null}
+}
+function renderDayTabs(){
+  const box=$('dayTabs');box.innerHTML='';
+  for(let i=0;i<5;i++){
+    const ds=dayDate(curWeek,i);
+    const rec=dayRec(ds);
+    const cnt=rec?dayDoneCount(rec.c||{}):0;
+    const has=rec&&countFilled(rec.c||{})>0;
+    const all=cnt===NCLASS;
+    const b=document.createElement('button');
+    b.className='dtab'+(S.d===ds?' on':'');
+    b.innerHTML=WDN[i]+'<span class="dt">'+ds.slice(5).replace('-','/')+'</span>'+
+      '<span class="badge'+(all?' full':'')+'">'+(all?'✓齐':(has?cnt+'班':'未填'))+'</span>';
+    b.onclick=()=>{saveNow();loadDay(ds)};
+    box.appendChild(b);
+  }
+  $('wkRange').textContent=dayDate(curWeek,0).slice(5).replace('-','/')+'~'+dayDate(curWeek,4).slice(5).replace('-','/');
+}
+function setWeek(w){
+  curWeek=Math.max(1,w);
+  $('fWeek').value=curWeek;
+  saveNow();
+  loadDay(dayDate(curWeek,0));
+}
+function loadDay(ds){
+  S={d:ds,wk:weekOf(ds,$('fBase').value),w:'',who:localStorage.getItem('dutyWho')||'',ev:'',sm:'',c:{}};
+  const saved=localStorage.getItem('dutyfill_'+ds);
+  if(saved){try{const o=JSON.parse(saved);
+    S.c=o.c||{};S.ev=o.ev||'';S.sm=o.sm||'';S.w=o.w||'';if(o.who)S.who=o.who;
+    if(o.wk)S.wk=o.wk;
+  }catch(e){}}
+  $('fWeather').value=S.w;$('fWho').value=S.who;$('fEv').value=S.ev;$('fSm').value=S.sm;
+  $('fDateC').value=ds;
+  buildFill();renderDayTabs();updFillStat();
+}
+
+/* ---------- 数据写入 ---------- */
+function cellSet(prefix,getC,g,i,k,el){
+  const c=getC(),cell=c[g+'-'+i]||(c[g+'-'+i]={}),v=el.value.trim();
+  if(v===''||isNaN(Number(v))){delete cell[k];el.classList.remove('over')}
+  else{
+    cell[k]=Number(v);
+    el.classList.toggle('over',MAXOF[k]!=null&&cell[k]>MAXOF[k]);
+    if(k==='kd'){delete cell.kdauto;const ab=$('ab_kd');if(ab)ab.style.display='none'}
+    if(k==='yd'||k==='sr')autoKd(prefix,getC,g,i);
+  }
+  updTot(prefix,getC,g,i);
+}
+function autoKd(prefix,getC,g,i){
+  const c=getC(),cell=c[g+'-'+i]||{};
+  if(cell.kd!==undefined&&cell.kdauto!==1)return;
+  const yd=cell.yd,sr=cell.sr;
+  if(typeof yd!=='number'||typeof sr!=='number')return;
+  const v=Math.max(0,Math.round((5-0.1*Math.max(0,yd-sr))*10)/10);
+  cell.kd=v;cell.kdauto=1;
+  const kdEl=$(CID(prefix,g,i,'kd'));
+  if(kdEl){kdEl.value=v;kdEl.classList.remove('over');
+    const ab=$('ab_kd');if(ab)ab.style.display=''}
+}
+function updTot(prefix,getC,g,i){
+  const cell=getC()[g+'-'+i]||{},td=$(prefix+'t_'+g+'_'+i);if(!td)return;
+  let sum=0,miss=0;
+  ITEMKEYS.forEach(k=>{const v=cell[k];if(typeof v==='number')sum+=v;else miss++});
+  td.innerHTML=miss?'<span class="pmiss">'+(+sum.toFixed(1))+'<i>缺'+miss+'</i></span>':String(+sum.toFixed(1));
+}
+
+/* ---------- 逐班填写 ---------- */
+function setMode(m){
+  MODE=m;localStorage.setItem('dutyMode',m);
+  $('btnMcls').classList.toggle('on',m==='cls');
+  $('btnMgrid').classList.toggle('on',m==='grid');
+  $('mobileFill').style.display=m==='cls'?'':'none';
+  $('gridWrap').style.display=m==='grid'?'':'none';
+  buildFill();
+}
+function gradeIdx(g){return CFG.grades.findIndex(x=>x[0]===g)}
+function buildChips(){
+  const gt=$('gTabs');gt.innerHTML='';
+  CFG.grades.forEach(([g,name,n])=>{
+    let all=true;for(let i=1;i<=n;i++)if(!clsDoneIn(S.c,g,i)){all=false;break}
+    const b=document.createElement('button');
+    b.className='gtab'+(g===curG?' on':'');
+    b.textContent=name+(all?'✓':'');
+    b.onclick=()=>{curG=g;curN=1;renderCard()};
+    gt.appendChild(b);
+  });
+  const gd=CFG.grades[gradeIdx(curG)];
+  const ct=$('cTabs');ct.innerHTML='';
+  for(let i=1;i<=gd[2];i++){
+    const b=document.createElement('button');
+    b.className='ctab'+(i===curN?' on':'')+(clsDoneIn(S.c,curG,i)?' done':'');
+    b.innerHTML=i+'<span class="st">✓</span>';
+    b.onclick=()=>{curN=i;renderCard()};
+    ct.appendChild(b);
+  }
+}
+function irowHTML(k,label,max,step){
+  const id=CID('m',curG,curN,k);
+  const auto=k==='kd'?'<span class="autobadge" id="ab_kd" style="display:none">自动</span>':'';
+  let ctl;
+  if(step===null){
+    ctl='<input type="number" inputmode="decimal" step="0.1" min="0" id="'+id+'"'+(max?' data-max="'+max+'"':'')+'>';
+  }else{
+    ctl='<div class="step"><button data-f="'+k+'" data-d="'+(-step)+'">−</button>'+
+        '<input type="number" inputmode="decimal" step="0.1" min="0" id="'+id+'"'+(max?' data-max="'+max+'"':'')+'>'+
+        '<button class="pls" data-f="'+k+'" data-d="'+step+'">＋</button></div>';
+  }
+  return '<div class="irow"><label>'+label+(max?'<i>满分'+max+'</i>':'')+auto+'</label>'+ctl+'</div>';
+}
+function renderCard(){
+  buildChips();
+  const gd=CFG.grades[gradeIdx(curG)];
+  const cell=S.c[curG+'-'+curN]||{};
+  let h='<div class="clsHead">'+gd[1]+' · '+curN+'班<span class="tot" id="mt_'+curG+'_'+curN+'"></span></div>';
+  CFG.att.forEach(([k,label])=>{h+=irowHTML(k,label,'',1)});
+  h+='<div class="ih2">评分（点 −/＋ 或直接输入）</div>';
+  CFG.items.forEach(([k,label,max])=>{h+=irowHTML(k,label,max,k==='kd'?null:0.5)});
+  h+='<div class="cCnt" id="cCnt"></div>';
+  h+='<div class="subBtns"><button id="btnCopyPrev">复制上一班数据</button><button class="warn" id="btnClearCls">清空本班</button></div>';
+  $('clsCard').innerHTML=h;
+  ATTKEYS.concat(ITEMKEYS).forEach(k=>{
+    const el=$(CID('m',curG,curN,k));
+    if(el&&cell[k]!==undefined)el.value=cell[k];
+  });
+  if(cell.kdauto===1){const ab=$('ab_kd');if(ab)ab.style.display=''}
+  ATTKEYS.concat(ITEMKEYS).forEach(k=>{
+    const el=$(CID('m',curG,curN,k));if(!el)return;
+    el.addEventListener('input',()=>{
+      cellSet('m',()=>S.c,curG,curN,k,el);
+      saveSoon();updFillStat();buildChips();renderDayTabs();
+      $('cCnt').textContent='本班已填 '+clsFilled(curG,curN)+'/13';
+    });
+  });
+  $('clsCard').querySelectorAll('.step button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const k=b.dataset.f,el=$(CID('m',curG,curN,k));
+      let v=Number(el.value)||0;
+      v=Math.max(0,Math.round((v+Number(b.dataset.d))*1000)/1000);
+      el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  });
+  $('btnCopyPrev').addEventListener('click',copyPrev);
+  $('btnClearCls').addEventListener('click',()=>{
+    if(!confirm('清空'+gd[1]+curN+'班已填内容？'))return;
+    delete S.c[curG+'-'+curN];saveNow();renderCard();updFillStat();renderDayTabs();hint('已清空本班');
+  });
+  updTot('m',()=>S.c,curG,curN);
+  $('cCnt').textContent='本班已填 '+clsFilled(curG,curN)+'/13';
+}
+function navCls(dir){
+  const gd=CFG.grades[gradeIdx(curG)];
+  let g=curG,i=curN+dir;
+  if(i<1){const gi=gradeIdx(curG);if(gi===0)return;g=CFG.grades[gi-1][0];i=CFG.grades[gi-1][2]}
+  else if(i>gd[2]){const gi=gradeIdx(curG);if(gi>=CFG.grades.length-1)return;g=CFG.grades[gi+1][0];i=1}
+  curG=g;curN=i;renderCard();
+  window.scrollTo({top:$('gTabs').offsetTop-70,behavior:'smooth'});
+}
+function copyPrev(){
+  const src=S.c[curG+'-'+(curN-1)];
+  if(!src){hint('上一班还没有数据');return}
+  const cell=S.c[curG+'-'+curN]||(S.c[curG+'-'+curN]={});
+  let n=0;
+  for(const k in src){if(k==='kdauto')continue;cell[k]=src[k];n++}
+  autoKd('m',()=>S.c,curG,curN);
+  saveNow();renderCard();updFillStat();renderDayTabs();
+  hint('已从'+(curN-1)+'班复制 '+n+' 项，可直接修改');
+}
+
+/* ---------- 表格模式 ---------- */
 function row(prefix,g,n,k,label,max,editable){
   let h='<tr><td class="ih">'+label+(max?'<i style="font-style:normal;color:#999;font-size:10px">/'+max+'</i>':'')+'</td>';
   for(let i=1;i<=n;i++){
@@ -197,35 +458,14 @@ function buildGrades(container,prefix,editable){
     card.innerHTML=h;container.appendChild(card);
   });
 }
-function updTot(prefix,getC,g,i){
-  const cell=getC()[g+'-'+i]||{},td=$(prefix+'t_'+g+'_'+i);if(!td)return;
-  let sum=0,miss=0;
-  ITEMKEYS.forEach(k=>{const v=cell[k];if(typeof v==='number')sum+=v;else miss++});
-  td.innerHTML=miss?'<span class="pmiss">'+(+sum.toFixed(1))+'<i>缺'+miss+'</i></span>':String(+sum.toFixed(1));
-}
-function autoKd(prefix,getC,g,i){
-  const cell=getC()[g+'-'+i]||{},kdEl=$(CID(prefix,g,i,'kd'));if(!kdEl)return;
-  if(kdEl.value!==''&&kdEl.dataset.auto!=='1')return;
-  const yd=cell.yd,sr=cell.sr;
-  if(typeof yd!=='number'||typeof sr!=='number')return;
-  const v=Math.max(0,Math.round((5-0.1*Math.max(0,yd-sr))*10)/10);
-  kdEl.value=v;kdEl.dataset.auto='1';cell.kd=v;
-}
-function bindInputs(prefix,getC,save){
+function bindInputs(prefix,getC){
   CFG.grades.forEach(([g,,n])=>{
     for(let i=1;i<=n;i++){
       ATTKEYS.concat(ITEMKEYS).forEach(k=>{
         const el=$(CID(prefix,g,i,k));if(!el)return;
         el.addEventListener('input',()=>{
-          const c=getC(),cell=c[g+'-'+i]||(c[g+'-'+i]={}),v=el.value.trim();
-          if(v===''||isNaN(Number(v))){delete cell[k];el.classList.remove('over')}
-          else{
-            cell[k]=Number(v);
-            el.classList.toggle('over',MAXOF[k]!=null&&cell[k]>MAXOF[k]);
-            if(k==='kd')delete el.dataset.auto;
-            if(k==='yd'||k==='sr')autoKd(prefix,getC,g,i);
-          }
-          updTot(prefix,getC,g,i);if(save)save();
+          cellSet(prefix,getC,g,i,k,el);
+          saveSoon();updFillStat();renderDayTabs();
         });
       });
       updTot(prefix,getC,g,i);
@@ -240,46 +480,48 @@ function loadVals(prefix,getC){
     }
   });
 }
-function countFilled(c){let n=0;for(const cls in c){for(const k in c[cls])if(c[cls][k]!==''&&c[cls][k]!=null)n++}return n}
-function updFillStat(){$('fillStat').textContent='今日已填 '+countFilled(S.c)+' / '+(NCLASS*NKEY)+' 格'}
-
-function onDate(){
-  const nd=$('fDate').value;if(!nd)return;
-  if(S.d&&S.d!==nd)localStorage.setItem('dutyfill_'+S.d,JSON.stringify(S));
-  S.d=nd;S.c={};S.ev='';S.sm='';
-  const saved=localStorage.getItem('dutyfill_'+nd);
-  if(saved){try{const o=JSON.parse(saved);S.c=o.c||{};S.ev=o.ev||'';S.sm=o.sm||'';
-    $('fWeather').value=o.w||'';$('fWho').value=o.who||'';
-    $('fEv').value=S.ev;$('fSm').value=S.sm;
-    if(o.wk)S.wk=o.wk}catch(e){}}
-  else{$('fWeather').value='';$('fWho').value='';$('fEv').value='';$('fSm').value='';}
-  const base=$('fBase').value||'2026-08-31';
-  S.wk=weekOf(nd,base);
-  $('fWeek').value=S.wk;$('wdSpan').textContent=weekdayCn(nd);
-  buildFill();
-}
-function buildFill(){
-  buildGrades($('gradesFill'),'c',true);
-  loadVals('c',()=>S.c);
-  bindInputs('c',()=>S.c,()=>{saveSoon();updFillStat()});
-  applyScope();updFillStat();
-}
 function applyScope(){
   const s=$('fScope').value;
   [...$('gradesFill').children].forEach(card=>{
-    const g=card.dataset.g;
-    let show=s==='all'||(s==='123'&&g<=3)||(s==='456'&&g>=4)||s===g;
+    const g=+card.dataset.g;
+    let show=s==='all'||(s==='123'&&g<=3)||(s==='456'&&g>=4)||s===String(g);
     card.style.display=show?'':'none';
   });
 }
+function buildFill(){
+  if(MODE==='grid'){
+    buildGrades($('gradesFill'),'c',true);
+    loadVals('c',()=>S.c);
+    bindInputs('c',()=>S.c);
+    applyScope();
+  }else{
+    buildChips();renderCard();
+  }
+  updFillStat();
+}
+
+/* ---------- 提交码 ---------- */
+function dayObj(rec){
+  return {v:1,d:rec.d,wk:rec.wk,wd:weekdayCn(rec.d),w:rec.w,who:rec.who,ev:rec.ev,sm:rec.sm,c:stripCells(rec.c)};
+}
 function genCode(){
-  S.wk=Number($('fWeek').value)||S.wk;S.w=$('fWeather').value.trim();S.who=$('fWho').value.trim();
-  S.ev=$('fEv').value.trim();S.sm=$('fSm').value.trim();
+  saveNow();
   if(!S.d){hint('请先选日期');return}
   const n=countFilled(S.c);
-  const code='QHZ1:'+b64e(JSON.stringify({v:1,d:S.d,wk:S.wk,wd:weekdayCn(S.d),w:S.w,who:S.who,ev:S.ev,sm:S.sm,c:S.c}));
-  showCode(code,'提交码（已填 '+n+' 格）','复制后发到值周QQ群；汇总人切到【汇总】页粘贴合并。');
-  saveSoon();
+  if(!n){hint('本日还没有填写内容');return}
+  showCode('QHZ1:'+b64e(JSON.stringify(dayObj(S))),'提交码（'+S.d+' '+weekdayCn(S.d)+'，已填 '+n+' 格）','复制后发到值周QQ群；也可等周五用【提交本周5天】一次发整周。');
+}
+function genWeekCode(){
+  saveNow();
+  const objs=[];
+  for(let i=0;i<5;i++){
+    const ds=dayDate(curWeek,i);
+    const rec=dayRec(ds);
+    if(rec&&rec.c&&countFilled(rec.c)>0)objs.push(dayObj(rec));
+  }
+  if(!objs.length){hint('本周（第'+curWeek+'周）还没有任何填写内容');return}
+  const list=objs.map(o=>o.d.slice(5).replace('-','/')).join('、');
+  showCode('QHZ1:'+b64e(JSON.stringify(objs)),'本周提交码（第'+curWeek+'周，含 '+objs.length+' 天：'+list+'）','复制后发到值周QQ群，一人一条即可覆盖整周。');
 }
 function showCode(code,title,tip){
   $('modalTitle').textContent=title;$('codeOut').value=code;$('modalTip').textContent=tip;
@@ -291,7 +533,6 @@ function copyCode(){
   if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>hint('已复制到剪贴板')).catch(()=>hint(ok?'已复制':'请长按文本框手动复制'));
   else hint(ok?'已复制':'请长按文本框手动复制');
 }
-function hint(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',1800)}
 function showTab(name){
   $('viewFill').style.display=name==='fill'?'':'none';
   $('viewMerge').style.display=name==='merge'?'':'none';
@@ -336,7 +577,8 @@ function doParse(){
   const ds=Object.keys(M).sort();
   if(!M[activeDate]&&ds.length)activeDate=ds[0];
   renderMerge();
-  hint('已合并 '+r.objs.length+' 个提交码'+(r.bad?'，无效 '+r.bad+' 个':''));
+  const days=new Set(r.objs.map(o=>o.d)).size;
+  hint('已合并 '+r.objs.length+' 条记录、覆盖 '+days+' 天'+(r.bad?'，无效 '+r.bad+' 个':''));
 }
 function renderMerge(){
   const ds=Object.keys(M).sort();
@@ -365,7 +607,7 @@ function showDate(d){
   if(editMode){
     buildGrades($('gradesMerge'),'m',true);
     loadVals('m',()=>m.c);
-    bindInputs('m',()=>m.c,persistM);
+    bindInputs('m',()=>m.c);
   }else{
     buildGrades($('gradesMerge'),'v',false);
     fillMergeGrid(m);
@@ -391,7 +633,7 @@ function fillMergeGrid(m){
 function genMergeCode(){
   const ds=Object.keys(M).sort();
   if(!ds.length){hint('暂无汇总数据');return}
-  const payload=ds.map(d=>({v:1,d,wk:M[d].info.wk,wd:M[d].info.wd,w:M[d].info.w,ev:M[d].info.ev,sm:M[d].info.sm,who:M[d].srcs.join('、'),c:M[d].c}));
+  const payload=ds.map(d=>({v:1,d,wk:M[d].info.wk,wd:M[d].info.wd,w:M[d].info.w,ev:M[d].info.ev,sm:M[d].info.sm,who:M[d].srcs.join('、'),c:stripCells(M[d].c)}));
   showCode('QHM1:'+b64e(JSON.stringify(payload)),'汇总码（含 '+ds.length+' 天）','发给助手即可生成正式《校务日志》表格；或留作备份。');
 }
 function gradeRowVals(m,grades,k){
@@ -449,16 +691,25 @@ function doPrint(){
 
 /* ---------- init ---------- */
 $('fBase').value=localStorage.getItem('dutyBase')||'2026-08-31';
-$('fBase').addEventListener('change',()=>{localStorage.setItem('dutyBase',$('fBase').value);onDate()});
-$('fDate').addEventListener('change',onDate);
-$('fDate').value=new Date().toISOString().slice(0,10);
+$('fBase').addEventListener('change',()=>{localStorage.setItem('dutyBase',$('fBase').value);
+  if(S.d)curWeek=weekOf(S.d,$('fBase').value);
+  $('fWeek').value=curWeek;renderDayTabs()});
+$('fWeek').addEventListener('change',()=>{const w=Number($('fWeek').value);if(w>=1)setWeek(w)});
+$('btnWkPrev').addEventListener('click',()=>setWeek(curWeek-1));
+$('btnWkNext').addEventListener('click',()=>setWeek(curWeek+1));
+$('fDateC').addEventListener('change',()=>{const v=$('fDateC').value;if(v){saveNow();curWeek=weekOf(v,$('fBase').value);$('fWeek').value=curWeek;loadDay(v)}});
 $('fScope').addEventListener('change',applyScope);
+['fWeather','fWho','fEv','fSm'].forEach(id=>$(id).addEventListener('input',saveSoon));
+$('btnMcls').addEventListener('click',()=>setMode('cls'));
+$('btnMgrid').addEventListener('click',()=>setMode('grid'));
+$('btnPrev').addEventListener('click',()=>navCls(-1));
+$('btnNext').addEventListener('click',()=>navCls(1));
 $('btnGen').addEventListener('click',genCode);
+$('btnGenW').addEventListener('click',genWeekCode);
 $('btnClear').addEventListener('click',()=>{
-  if(!confirm('清空本日（'+S.d+'）已填的全部内容？'))return;
-  S.c={};S.ev='';S.sm='';
+  if(!S.d||!confirm('清空'+S.d+'（'+weekdayCn(S.d)+'）已填的全部内容？'))return;
   localStorage.removeItem('dutyfill_'+S.d);
-  buildFill();hint('已清空');
+  loadDay(S.d);hint('已清空当天');
 });
 $('btnTabFill').addEventListener('click',()=>showTab('fill'));
 $('btnTabMerge').addEventListener('click',()=>showTab('merge'));
@@ -471,8 +722,20 @@ $('btnPrint').addEventListener('click',doPrint);
 $('btnCopy').addEventListener('click',copyCode);
 $('btnClose').addEventListener('click',()=>$('modal').style.display='none');
 $('codeOut').addEventListener('click',function(){this.select();this.setSelectionRange(0,this.value.length)});
+window.addEventListener('beforeunload',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 try{const sm=localStorage.getItem('dutyMergedV1');if(sm)M=JSON.parse(sm)||{}}catch(e){}
-onDate();
+
+(function(){
+  const now=new Date(),dow=now.getDay();
+  let initD=fmtD(now);
+  if(dow===0)initD=fmtD(addDays(now,-2));
+  else if(dow===6)initD=fmtD(addDays(now,-1));
+  curWeek=weekOf(initD,$('fBase').value);
+  $('fWeek').value=curWeek;
+  setMode(MODE);
+  loadDay(initD);
+})();
 </script>
 </body>
 </html>
